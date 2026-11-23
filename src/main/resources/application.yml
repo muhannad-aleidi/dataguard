@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: dataguard
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/dataguard}
+    username: ${DB_USERNAME:dataguard}
+    password: ${DB_PASSWORD:dataguard}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+dataguard:
+  users:
+    # Demo credentials. Override with environment variables in any real deployment.
+    admin-password: ${ADMIN_PASSWORD:admin123}
+    steward-password: ${STEWARD_PASSWORD:steward123}
+    viewer-password: ${VIEWER_PASSWORD:viewer123}

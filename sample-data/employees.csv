@@ -1,0 +1,9 @@
+employee_id,full_name,email,department,hire_date,salary_grade
+1001,Ahmed Alharbi,ahmed.alharbi@example.com,Operations,2021-03-14,7
+1002,Sara Alqahtani,sara.q@example.com,Finance,2020-11-02,8
+1003,Khalid Alotaibi,,IT,2022-06-20,6
+1004,Noura Alshehri,noura.s@example.com,HR,2019-01-08,9
+1005,Fahad Aldossari,fahad.d@example,Operations,15/04/2023,5
+1002,Sara Alqahtani,sara.q@example.com,Finance,2020-11-02,8
+1006,Reem Almutairi,reem.m@example.com,,2023-09-01,
+1007,"Alzahrani, Majed",majed.z@example.com,IT,2024-02-11,6
