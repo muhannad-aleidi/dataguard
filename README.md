@@ -1,66 +1,63 @@
 # DataGuard
 
-A REST API for **data cataloging and data quality assessment**, built with Java and Spring Boot.
+DataGuard is a REST API built with Java and Spring Boot for managing a data catalog and measuring data quality.
 
-DataGuard lets an organization register its data assets, classify them according to the
-**NDMO Data Classification** levels (Top Secret, Secret, Restricted, Public), flag datasets that
-contain personal data (PDPL), and run automated quality assessments on CSV files.
+It is used to register datasets, classify them according to the NDMO data classification levels, mark datasets that contain personal data under PDPL, and run quality checks on CSV files.
 
 ## Features
 
-- **Data catalog**: register, search, update and delete datasets with metadata (owner, source system, classification, personal-data flag).
-- **Automated data quality assessment**: upload a CSV and get a report scored on three dimensions:
-  - **Completeness**: share of non-empty cells
-  - **Uniqueness**: share of rows that are not duplicates
-  - **Validity**: share of values matching the column's detected type (number, ISO date, email)
-  - Per-column breakdown, plus an assessment history per dataset to track quality over time.
-- **Role-based access control** with Spring Security:
+- Data catalog: create, search, update and delete datasets with their owner, source system, classification level and personal data flag.
+- Data quality checks: upload a CSV file for a dataset and receive a report with three scores:
+  - Completeness: percentage of non-empty cells.
+  - Uniqueness: percentage of rows that are not duplicates.
+  - Validity: percentage of values that match the column type (number, ISO date or email).
+- Each report includes a per-column breakdown, and all reports are stored to track quality over time.
+- Role-based access control with Spring Security.
+- Audit log for every create, update, delete and quality check, including classification changes.
+- Error responses in RFC 7807 (Problem Details) format.
+- API documentation with Swagger UI.
 
-  | Role | Permissions |
-  |------|-------------|
-  | `VIEWER` | Read the catalog and quality reports |
-  | `STEWARD` | Viewer permissions + register/update datasets and run assessments |
-  | `ADMIN` | Everything + delete datasets and read the audit log |
+## Roles
 
-- **Audit log**: every create, update, delete and assessment is recorded with user and timestamp, including classification changes.
-- **Consistent error handling** using RFC 7807 Problem Details.
-- **Interactive API documentation** with Swagger UI.
+| Role | Permissions |
+|------|-------------|
+| `VIEWER` | View the catalog and quality reports |
+| `STEWARD` | Viewer permissions, plus register and update datasets and run quality checks |
+| `ADMIN` | All permissions, including deleting datasets and viewing the audit log |
 
 ## Tech stack
 
-Java 17 · Spring Boot 3 · Spring Data JPA · Spring Security · PostgreSQL · Swagger/OpenAPI · JUnit 5 · Docker · GitHub Actions
+Java 17, Spring Boot 3, Spring Data JPA, Spring Security, PostgreSQL, Swagger/OpenAPI, JUnit 5, Docker, GitHub Actions.
 
-## Architecture
+## Project structure
 
 ```
-controller/   REST endpoints (HTTP layer)
-service/      Business logic, including the CSV quality analyzer
+controller/   REST endpoints
+service/      Business logic and the CSV quality analyzer
 repository/   Spring Data JPA repositories
 model/        JPA entities (Dataset, QualityReport, AuditLog)
-dto/          Request/response records with validation
+dto/          Request and response records with validation
 config/       Security and OpenAPI configuration
 exception/    Custom exceptions and global error handler
 ```
 
-The quality analyzer (`CsvQualityAnalyzer`) has no framework dependencies, so its logic is unit tested in isolation.
+The quality analyzer (`CsvQualityAnalyzer`) does not depend on Spring, so its logic is unit tested separately.
 
-## Getting started
+## Running the project
 
-### Option 1: Docker (recommended)
+Using Docker:
 
 ```bash
 docker compose up --build
 ```
 
-### Option 2: Run locally
-
-Requires Java 17+, Maven and a running PostgreSQL database named `dataguard`.
+Running locally requires Java 17, Maven and a PostgreSQL database named `dataguard`:
 
 ```bash
 mvn spring-boot:run
 ```
 
-The API runs at `http://localhost:8080`, and Swagger UI at `http://localhost:8080/swagger-ui.html`.
+The API runs on `http://localhost:8080` and Swagger UI on `http://localhost:8080/swagger-ui.html`.
 
 ### Demo users
 
@@ -70,9 +67,9 @@ The API runs at `http://localhost:8080`, and Swagger UI at `http://localhost:808
 | `steward` | `steward123` | STEWARD |
 | `viewer` | `viewer123` | VIEWER |
 
-Passwords can be overridden with the `ADMIN_PASSWORD`, `STEWARD_PASSWORD` and `VIEWER_PASSWORD` environment variables.
+Passwords can be changed with the `ADMIN_PASSWORD`, `STEWARD_PASSWORD` and `VIEWER_PASSWORD` environment variables.
 
-## Example usage
+## Example
 
 Register a dataset:
 
@@ -89,15 +86,14 @@ curl -u steward:steward123 -X POST http://localhost:8080/api/datasets \
       }'
 ```
 
-Run a quality assessment with the included sample file:
+Run a quality check using the sample file:
 
 ```bash
 curl -u steward:steward123 -X POST http://localhost:8080/api/datasets/1/quality-reports \
   -F "file=@sample-data/employees.csv"
 ```
 
-The sample file contains a missing email, an invalid email, a non-ISO date and a duplicate row, so the report shows
-completeness 93.75%, uniqueness 87.5%, validity 95.56% and an overall score of 92.27%.
+The sample file contains a missing email, an invalid email, a date in the wrong format and a duplicate row. Expected result: completeness 93.75%, uniqueness 87.5%, validity 95.56%, overall score 92.27%.
 
 ## API endpoints
 
@@ -113,15 +109,15 @@ completeness 93.75%, uniqueness 87.5%, validity 95.56% and an overall score of 9
 | GET | `/api/quality-reports/{reportId}` | Viewer+ |
 | GET | `/api/audit-logs` | Admin |
 
-## Running tests
+## Tests
 
 ```bash
 mvn test
 ```
 
-## Roadmap
+## Planned improvements
 
-- JWT authentication and a database-backed user store
-- Power BI dashboard connected to quality report history
-- Additional quality dimensions (timeliness, consistency across datasets)
-- Excel (.xlsx) file support
+- JWT authentication and storing users in the database
+- Support for Excel (.xlsx) files
+- Additional quality checks such as timeliness and cross-dataset consistency
+- Power BI dashboard based on report history
